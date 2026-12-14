@@ -128,6 +128,37 @@ Then: open the app → tap **Grant …** for the permissions you want →
 enter your server URL (your PC's LAN address while testing, or your
 deployed HTTPS URL from anywhere) + the 6-digit code from the PC dashboard → **Connect**.
 
+## Paired = trusted (one-time setup, then hands-free)
+
+After pairing, you do **one** setup pass on the phone; after that your PC can
+request everything without you tapping again:
+
+- **Android companion:** on Connect (trusted mode is on by default) it asks
+  for SMS / call-log / contacts / location / camera / mic permissions in one
+  flow. Android keeps grants until you revoke them, so later PC requests
+  (SMS, calls, contacts, location, photo, screenshot, voice clip, clipboard,
+  alerts) run silently — including auto-retry if a PC request was the thing
+  that triggered the prompt. Three Settings grants are also one-time and
+  unlock the rest: **notification mirror**, **All-files access** (browse &
+  send any file with no picker dialog), and **background location**, plus a
+  battery-optimisation exemption so the connection survives in the pocket.
+  The app shows a live ✓/○ access checklist. Turn trusted mode **off** in the
+  app if you want a confirm dialog on the phone for sensitive requests instead.
+- **Browser phone app:** tap *“Grant camera, mic, location & alerts — once”*
+  and keep *Trusted mode* on. Browsers remember site permissions per origin,
+  so PC-initiated camera/mic/location requests then start without prompts.
+
+Two things no app can bypass — the operating system owns these, for any app:
+
+- **Screen recording** always needs Android's / the browser's one consent per
+  session (after that, screenshots are tap-free).
+- **File picker & screen-share choosers** in a browser need a tap on the
+  phone (the Android companion avoids the picker entirely with All-files access).
+
+> Tip: over plain-HTTP LAN addresses browsers block camera/mic/location
+> entirely. The Android companion has no such restriction; for the browser
+> app use the free HTTPS deploy/tunnel (above).
+
 ## Security notes
 
 - Pairing codes are single-room (6 digits, rooms expire after 2 hours).

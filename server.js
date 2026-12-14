@@ -221,8 +221,16 @@ const server = http.createServer((req, res) => {
       if (tooBig) return;
       const id = crypto.randomBytes(8).toString("hex");
       const buf = Buffer.concat(chunks);
+      const EXT_MIME = {
+        ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav",
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+        ".mp4": "video/mp4", ".txt": "text/plain",
+      };
+      const ext = (name.match(/\.[a-z0-9]+$/i) || [""])[0].toLowerCase();
       uploads.set(id, {
-        room: r.room, name, mime: req.headers["content-type"] || "application/octet-stream",
+        room: r.room, name,
+        mime: (req.headers["content-type"] && req.headers["content-type"] !== "application/octet-stream")
+          ? req.headers["content-type"] : (EXT_MIME[ext] || "application/octet-stream"),
         data: buf, createdAt: Date.now(),
       });
       relay(r, "pc", { type: "file-uploaded", id, name, size: buf.length });

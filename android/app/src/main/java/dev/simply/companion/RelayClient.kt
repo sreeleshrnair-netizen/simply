@@ -65,7 +65,25 @@ class RelayClient(
 
     /** Stream a picked file to the server; the PC is notified over SSE.
      *  The stream is opened and copied entirely on the upload thread. */
-    fun uploadUri(name: String, uri: Uri, resolver: ContentResolver, onDone: (ok: Boolean, message: String) -> Unit) {
+    fun uploadUri(name: String, uri: Uri, resolver: ContentResolver, onDone: (ok: Boolean, message: String) -> Unit) =
+        uploadStream(name, "application/octet-stream", onDone) {
+            resolver.openInputStream(uri) ?: throw IllegalStateException("could not open $uri")
+        }
+
+    /** Upload a file from shared storage (file-browser sends). */
+    fun uploadFile(file: java.io.File, onDone: (ok: Boolean, message: String) -> Unit) =
+        uploadStream(file.name, "application/octet-stream", onDone) { file.inputStream() }
+
+    /** Upload in-memory bytes (screenshots, photos, voice clips). */
+    fun uploadBytes(name: String, bytes: ByteArray, mime: String, onDone: (ok: Boolean, message: String) -> Unit) =
+        uploadStream(name, mime, onDone) { java.io.ByteArrayInputStream(bytes) }
+
+    private fun uploadStream(
+        name: String,
+        mime: String,
+        onDone: (ok: Boolean, message: String) -> Unit,
+        openInput: () -> java.io.InputStream,
+    ) {
         val r = room
         if (r == null) { onDone(false, "not paired"); return }
         Thread {
@@ -74,13 +92,11 @@ class RelayClient(
                     requestMethod = "POST"
                     doOutput = true
                     setRequestProperty("X-Filename", URLEncoder.encode(name, "UTF-8"))
-                    setRequestProperty("Content-Type", "application/octet-stream")
+                    setRequestProperty("Content-Type", mime)
                     connectTimeout = 15000
                     readTimeout = 120000
                 }
-                val input = resolver.openInputStream(uri)
-                    ?: throw IllegalStateException("could not open $uri")
-                input.use { conn.outputStream.use { out -> it.copyTo(out, 16 * 1024) } }
+                openInput().use { input -> conn.outputStream.use { out -> input.copyTo(out, 16 * 1024) } }
                 val text = conn.inputStream.bufferedReader().readText()
                 if (conn.responseCode in 200..299) onDone(true, "sent $name to PC ✓ ($text)")
                 else onDone(false, "upload failed: HTTP ${conn.responseCode} $text")

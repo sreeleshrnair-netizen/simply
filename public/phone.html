@@ -42,6 +42,21 @@
     <h3>Share from this phone</h3>
     <p class="muted">Your PC can ask, but nothing starts until you tap below and allow the browser prompt.</p>
 
+    <div class="card" style="background:var(--panel2);margin-bottom:14px">
+      <h3>🔓 Paired = trusted (one-time setup)</h3>
+      <p class="muted">Grant everything once, here. After that, your PC's requests run
+        automatically — no repeated tapping on this phone. (Browsers still force a tap for the
+        file picker and screen-share chooser; that rule is the browser's, not ours.)</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0">
+        <input type="checkbox" id="trustedToggle" checked style="margin-top:3px">
+        <span>Trusted mode — automatically allow my paired PC's requests (camera, mic, location, clipboard…)</span>
+      </label>
+      <div class="controls">
+        <button class="btn primary" id="grantAllBtn" type="button">Grant camera, mic, location &amp; alerts — once</button>
+      </div>
+      <ul class="plain" id="permStatus" style="margin-top:8px"></ul>
+    </div>
+
     <video id="localVideo" class="tile phone-preview" autoplay playsinline muted></video>
     <video id="screenVideo" class="tile phone-preview hidden" autoplay playsinline muted style="margin-top:10px"></video>
 

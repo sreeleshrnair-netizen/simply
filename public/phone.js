@@ -41,6 +41,66 @@
         screenBtn = $("#screenBtn"), locationBtn = $("#locationBtn"),
         pickFilesBtn = $("#pickFilesBtn"), fileInput = $("#fileInput");
 
+  // --- Trusted mode: grant once, PC requests then run without re-asking ----
+  const trustedToggle = $("#trustedToggle");
+  let trustedMode = true;
+  try {
+    trustedMode = localStorage.getItem("simply.trusted") !== "0";
+    trustedToggle.checked = trustedMode;
+  } catch (e) { /* storage unavailable */ }
+  trustedToggle.addEventListener("change", () => {
+    trustedMode = trustedToggle.checked;
+    try { localStorage.setItem("simply.trusted", trustedMode ? "1" : "0"); } catch (e) {}
+    log(trustedMode
+      ? "Trusted mode ON — your paired PC can now request camera/mic/location/clipboard without you tapping again."
+      : "Trusted mode OFF — sensitive PC requests will highlight the matching button for you to tap.", "ok");
+  });
+
+  async function permState(name) {
+    try {
+      const s = await navigator.permissions.query({ name });
+      return s.state; // granted | denied | prompt
+    } catch (e) { return "unknown"; }
+  }
+  async function refreshPermStatus() {
+    const ul = $("#permStatus");
+    if (!ul) return;
+    const rows = [
+      ["🎥 Camera", await permState("camera")],
+      ["🎤 Microphone", await permState("microphone")],
+      ["📍 Location", await permState("geolocation")],
+      ["🔔 Alerts", (typeof Notification === "undefined") ? "unknown" : Notification.permission],
+    ];
+    ul.innerHTML = rows.map(([label, state]) =>
+      `<li><span>${label}</span><span class="muted">${state}</span></li>`).join("");
+  }
+
+  $("#grantAllBtn").addEventListener("click", async () => {
+    trustedToggle.checked = true;
+    trustedMode = true;
+    try { localStorage.setItem("simply.trusted", "1"); } catch (e) {}
+    log("One-time setup: granting camera, microphone, location and alerts…");
+    try {
+      if (typeof Notification !== "undefined") await Notification.requestPermission();
+    } catch (e) { log(`Alerts: ${e.message}`, "warn"); }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      log("Camera + microphone granted ✓", "ok");
+    } catch (e) {
+      log(`Camera/mic not granted (${e.name}). If this page is HTTP (not HTTPS), the browser blocks it — deploy/tunnel for HTTPS (README), or use the Android app.`, "err");
+    }
+    try {
+      await new Promise((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 }));
+      log("Location granted ✓", "ok");
+    } catch (e) {
+      log(`Location not granted (${e.message}).`, "warn");
+    }
+    await refreshPermStatus();
+    log("Done — from now on your PC can request these without you tapping again (browser may still expire permissions you never use).", "ok");
+  });
+
   // --- Pairing -------------------------------------------------------------
   const params = new URLSearchParams(location.search);
   if (params.get("code")) $("#codeInput").value = params.get("code");
@@ -64,6 +124,8 @@
         if (!up) setPill(false, "reconnecting…");
       });
       sendDeviceInfo();
+      refreshPermStatus();
+      if (trustedMode) log("Trusted mode is ON. Tap “Grant camera, mic, location & alerts — once” above if permissions aren't granted yet — after that you won't be asked again.");
     } catch (e) {
       $("#pairError").textContent = e.message;
     }
@@ -284,6 +346,19 @@
 
   // --- Remote control requests from the PC ----------------------------------
   function handleControl(msg) {
+    // Trusted mode OFF: sensitive requests wait for a tap on this phone.
+    const sensitiveButtons = {
+      "camera-on": cameraBtn, "camera-off": cameraBtn,
+      "mic-on": micBtn, "mic-off": micBtn,
+      "screen-on": screenBtn, "screen-off": screenBtn,
+      "location-once": locationBtn, "clipboard-read": $("#shareClipBtn"),
+    };
+    if (!trustedMode && sensitiveButtons[msg.action]) {
+      const b = sensitiveButtons[msg.action];
+      if (b) b.classList.add("attn");
+      note(`Your PC asked for ${msg.action}, but trusted mode is OFF — tap the highlighted button here to allow it.`, "warn");
+      return;
+    }
     switch (msg.action) {
       case "camera-on": toggleCamera(true); break;
       case "camera-off": toggleCamera(false); break;

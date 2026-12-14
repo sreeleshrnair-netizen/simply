@@ -152,17 +152,31 @@
 
   function addReceivedFile(name, blob) {
     const list = $("#fileList");
-    if (list.querySelector(".muted")) list.innerHTML = "";
+    if (list.querySelector(".muted") && !list.querySelector("a")) list.innerHTML = "";
     const li = document.createElement("li");
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = name;
     a.className = "filemeta";
     a.textContent = `⬇ ${name}`;
+    li.appendChild(a);
+    // Inline previews for photos/screenshots and voice clips from the Android app.
+    if (blob.type.startsWith("image/")) {
+      const img = document.createElement("img");
+      img.src = url; img.alt = name;
+      img.style.cssText = "height:72px;border-radius:8px;border:1px solid var(--line)";
+      li.appendChild(img);
+    } else if (blob.type.startsWith("audio/")) {
+      const au = document.createElement("audio");
+      au.controls = true; au.preload = "metadata"; au.src = url;
+      au.style.height = "36px";
+      li.appendChild(au);
+    }
     const meta = document.createElement("span");
     meta.className = "muted";
     meta.textContent = fmtBytes(blob.size);
-    li.appendChild(a); li.appendChild(meta);
+    li.appendChild(meta);
     list.prepend(li);
   }
 
@@ -312,6 +326,9 @@
   $("#reqSmsBtn").addEventListener("click", () => control("sms"));
   $("#reqCallsBtn").addEventListener("click", () => control("calls"));
   $("#reqAppsBtn").addEventListener("click", () => control("apps"));
+  $("#reqPhotoBtn").addEventListener("click", () => control("photo"));
+  $("#reqShotBtn").addEventListener("click", () => control("screenshot"));
+  $("#reqAudioBtn").addEventListener("click", () => control("audio-clip"));
   $("#reqContactsBtn").addEventListener("click", () =>
     control("contacts", { query: $("#contactQuery").value.trim() }));
   $("#sendClipBtn").addEventListener("click", () => {
