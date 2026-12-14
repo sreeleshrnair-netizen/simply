@@ -1,0 +1,14 @@
+{
+  "name": "simply",
+  "version": "0.1.0",
+  "private": true,
+  "description": "simply — pair your phone with your PC in seconds (with permission) for camera, mic, screen, files, location and clipboard.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

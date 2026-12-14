@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simply — PC dashboard</title>
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo" src="icon.svg" alt="">
+    <div>
+      <h1>PC dashboard</h1>
+      <div class="sub">Pair your phone, then control what it shares.</div>
+    </div>
+    <span id="connPill" class="pill" style="margin-left:auto"><span class="dot"></span><span id="connText">not paired</span></span>
+  </header>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>1 · Pair your phone</h3>
+      <p>On your phone open the link below (or scan the QR) and enter this code:</p>
+      <div id="bigCode" class="bigcode">······</div>
+      <div class="qrbox" id="qrBox"></div>
+      <div class="row">
+        <input class="grow" type="text" id="phoneUrl" readonly>
+        <button class="btn" id="copyUrlBtn" type="button">Copy link</button>
+      </div>
+      <p class="muted" id="pairHint">Waiting for your phone…</p>
+      <div class="controls">
+        <button class="btn" id="newSessionBtn" type="button">New pairing code</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2 · Live feed from phone</h3>
+      <video id="remoteVideo" class="tile" autoplay playsinline></video>
+      <p class="muted" id="feedHint">No feed yet — ask the phone to share its camera, mic, or screen.</p>
+      <div class="controls">
+        <button class="btn" id="reqCameraBtn" type="button">🎥 Ask camera on</button>
+        <button class="btn" id="reqMicBtn" type="button">🎤 Ask mic on</button>
+        <button class="btn" id="reqScreenBtn" type="button">🖥️ Ask screen on</button>
+        <button class="btn" id="reqInfoBtn" type="button">ℹ️ Device info</button>
+        <button class="btn" id="reqFilesBtn" type="button">📁 Ask for files</button>
+        <button class="btn" id="reqLocationBtn" type="button">📍 Ask location</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>📍 Phone location</h3>
+      <div id="locationBody"><p class="muted">Nothing shared yet.</p></div>
+      <h3 style="margin-top:18px">ℹ️ Device info</h3>
+      <div id="infoBody"><p class="muted">Nothing shared yet.</p></div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Clipboard &amp; alerts</h3>
+      <label class="muted" for="clipText">Send text to phone clipboard</label>
+      <textarea id="clipText" placeholder="Text to copy on the phone…"></textarea>
+      <div class="controls">
+        <button class="btn" id="sendClipBtn" type="button">Copy to phone</button>
+        <button class="btn" id="readClipBtn" type="button">Read phone clipboard</button>
+      </div>
+      <div id="clipResult" class="muted" style="margin-top:8px"></div>
+      <label class="muted" for="alertText" style="display:block;margin-top:16px">Send an alert notification to the phone</label>
+      <div class="row">
+        <input class="grow" type="text" id="alertText" placeholder="e.g. Come check this!">
+        <button class="btn" id="sendAlertBtn" type="button">Send alert</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>📱 Android companion (deeper access)</h3>
+      <p class="muted">Requires the simply Android app paired instead of / alongside the browser. Every item below needs the owner's permission on the phone.</p>
+      <div class="controls">
+        <button class="btn" id="reqSmsBtn" type="button">💬 Recent SMS</button>
+        <button class="btn" id="reqCallsBtn" type="button">📞 Recent calls</button>
+        <button class="btn" id="reqAppsBtn" type="button">🧩 Installed apps</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input class="grow" type="text" id="contactQuery" placeholder="Search contacts (name or number)…">
+        <button class="btn" id="reqContactsBtn" type="button">👥 Search contacts</button>
+      </div>
+      <div id="androidData" class="muted" style="margin-top:12px;max-height:300px;overflow-y:auto">
+        Nothing from the Android app yet. Mirrored notifications will appear here live.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📁 Files received from phone</h3>
+      <ul class="plain" id="fileList"><li class="muted">No files yet.</li></ul>
+    </div>
+    <div class="card">
+      <h3>Activity</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <footer><a href="/">← simply home</a> · Files &amp; media are peer-to-peer between your devices.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script src="pc.js"></script>
+</body>
+</html>

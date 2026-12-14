@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple "s" mark for simply, drawn as vector paths (phone + pulse). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:fillColor="#4F8CFF"
+        android:pathData="M54,22 L54,86 L48,86 L48,22 Z" />
+    <path
+        android:fillColor="#4F8CFF"
+        android:pathData="M66,32 a12,12 0 1,0 0.001,0 Z" />
+    <path
+        android:fillColor="#37C978"
+        android:pathData="M78,58 m-9,0 a9,9 0 1,1 18,0 a9,9 0 1,1 -18,0" />
+</vector>

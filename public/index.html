@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simply — your phone, from your PC</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="Pair your phone with your PC in seconds, with your permission: camera, mic, screen, files, location and clipboard.">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo" src="icon.svg" alt="">
+    <div>
+      <h1>simply</h1>
+      <div class="sub">Your phone, from your PC — in seconds, with your permission.</div>
+    </div>
+  </header>
+
+  <p class="muted" style="max-width:640px">
+    Open the dashboard on your PC, scan the QR code (or type the 6-digit code) on your phone,
+    and grant only what you want to share: camera, microphone, screen, location, clipboard,
+    files &amp; photos. Nothing is accessible until you tap <strong>allow</strong> on the phone,
+    and you can stop any of it at any time.
+  </p>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>🖥️ On your PC</h3>
+      <p>Create a pairing session, see the live phone feed, receive files, read location &amp; clipboard.</p>
+      <div class="controls"><a class="btn primary" href="/pc">Open PC dashboard →</a></div>
+    </div>
+    <div class="card">
+      <h3>📱 On your phone</h3>
+      <p>Works in the mobile browser — no app-store install. You can also “Add to home screen”.</p>
+      <div class="controls"><a class="btn" href="/phone">Open phone app →</a></div>
+    </div>
+  </div>
+
+  <h2>What can be shared (phone always decides)</h2>
+  <div class="grid two">
+    <div class="card"><h3>🎥 Camera &amp; microphone</h3><p>Turn your phone into a live webcam/mic for your PC.</p></div>
+    <div class="card"><h3>🖥️ Screen sharing</h3><p>Share your screen where the browser supports it (Android Chrome, desktop).</p></div>
+    <div class="card"><h3>📁 Files &amp; photos</h3><p>Pick files/photos on the phone, they arrive on the PC peer-to-peer.</p></div>
+    <div class="card"><h3>📍 Location, clipboard &amp; alerts</h3><p>Share GPS location, send/receive clipboard text, and get alerts from your PC.</p></div>
+  </div>
+
+  <div class="notice info">
+    <strong>Works from anywhere:</strong> deploy this free server to any HTTPS host (Render, Railway, Fly.io…)
+    or run it locally and share a tunnel URL — then open it on your phone from any network.
+    Camera/mic/location need a secure page (HTTPS or localhost); see the README in the project.
+  </div>
+
+  <footer>simply · Media and files travel directly between your devices (WebRTC, encrypted in transit). The server only relays the pairing handshake.</footer>
+</div>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>

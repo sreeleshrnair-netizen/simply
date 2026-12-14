@@ -1,0 +1,11 @@
+# Render blueprint — deploy simply for "access from anywhere" (free tier).
+# 1. Push this repo to GitHub. 2. render.com → New → Blueprint → pick the repo.
+# You get an https://…onrender.com URL. Open it on your PC, scan the QR on your phone.
+services:
+  - type: web
+    name: simply
+    runtime: node
+    plan: free
+    buildCommand: "npm install"
+    startCommand: "npm start"
+    healthCheckPath: /api/health

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simply — phone</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="Share your phone camera, mic, screen, files, location and clipboard with your PC — only what you allow.">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap narrow">
+  <header class="top">
+    <img class="logo" src="icon.svg" alt="">
+    <div>
+      <h1>simply <span class="muted" style="font-size:14px">phone</span></h1>
+      <div class="sub">You’re in control. Grant, share, stop — any time.</div>
+    </div>
+    <span id="connPill" class="pill" style="margin-left:auto"><span class="dot"></span><span id="connText">not paired</span></span>
+  </header>
+
+  <div id="pairCard" class="card">
+    <h3>Pair with your PC</h3>
+    <p>Enter the 6-digit code shown on your PC dashboard.</p>
+    <input class="code" id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code"
+           maxlength="6" placeholder="000000">
+    <div class="controls">
+      <button class="btn primary grow" id="pairBtn" type="button" style="justify-content:center">Pair</button>
+    </div>
+    <p class="muted" id="pairError"></p>
+  </div>
+
+  <div id="insecureNotice" class="notice hidden">
+    ⚠️ This page was opened over plain HTTP on your network. Browsers block camera, microphone
+    and location on non-secure pages — files, clipboard and device info still work.
+    For full access, open the <strong>HTTPS</strong> deployment of simply (see README: free deploy or a tunnel).
+  </div>
+
+  <div id="appCard" class="card hidden">
+    <h3>Share from this phone</h3>
+    <p class="muted">Your PC can ask, but nothing starts until you tap below and allow the browser prompt.</p>
+
+    <video id="localVideo" class="tile phone-preview" autoplay playsinline muted></video>
+    <video id="screenVideo" class="tile phone-preview hidden" autoplay playsinline muted style="margin-top:10px"></video>
+
+    <div class="controls">
+      <button class="btn" id="cameraBtn" type="button"><span class="dot"></span>🎥 Camera</button>
+      <button class="btn" id="micBtn" type="button"><span class="dot"></span>🎤 Microphone</button>
+      <button class="btn" id="screenBtn" type="button"><span class="dot"></span>🖥️ Screen</button>
+      <button class="btn" id="locationBtn" type="button"><span class="dot"></span>📍 Location</button>
+    </div>
+
+    <h3 style="margin-top:20px">Files &amp; photos</h3>
+    <p class="muted">Files go directly to your PC — they are not uploaded to a server.</p>
+    <div class="controls">
+      <button class="btn primary" id="pickFilesBtn" type="button">📁 Pick files / photos to send</button>
+      <input type="file" id="fileInput" multiple class="hidden">
+    </div>
+    <ul class="plain" id="sendList"></ul>
+
+    <h3 style="margin-top:20px">Clipboard</h3>
+    <div class="controls">
+      <button class="btn" id="shareClipBtn" type="button">📋 Share my clipboard with PC</button>
+      <button class="btn" id="alertsBtn" type="button">🔔 Allow alerts from PC</button>
+    </div>
+    <p class="muted" id="clipHint"></p>
+
+    <h3 style="margin-top:20px">Activity</h3>
+    <div class="log" id="log"></div>
+
+    <div class="controls">
+      <button class="btn danger" id="disconnectBtn" type="button">Disconnect from PC</button>
+    </div>
+  </div>
+
+  <footer>simply · Only what you allow is shared. Stop any toggle above to end that stream instantly.</footer>
+</div>
+<script src="common.js"></script>
+<script src="phone.js"></script>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>
